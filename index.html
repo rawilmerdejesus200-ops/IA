@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Hub</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#111936;
+      --panel2:#162043;
+      --text:#eaf0ff;
+      --muted:#aab6df;
+      --accent:#6c7cff;
+      --accent2:#29d3b2;
+      --danger:#ff6b7a;
+      --border:rgba(255,255,255,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:linear-gradient(180deg,#07101f 0%, #0b1020 45%, #090d18 100%);
+      color:var(--text);
+    }
+    header{
+      padding:20px;
+      border-bottom:1px solid var(--border);
+      background:rgba(10,15,30,.75);
+      backdrop-filter:blur(10px);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    header h1{margin:0;font-size:22px}
+    header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+    main{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:16px;
+      padding:16px;
+      max-width:1400px;
+      margin:auto;
+    }
+    .card{
+      background:linear-gradient(180deg,var(--panel) 0%, var(--panel2) 100%);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 12px 40px rgba(0,0,0,.25);
+    }
+    .section-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .section-title h2{margin:0;font-size:18px}
+    .section-title span{color:var(--muted);font-size:13px}
+    textarea,input,select,button{
+      width:100%;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#0d1430;
+      color:var(--text);
+      padding:12px;
+      font-size:14px;
+      outline:none;
+    }
+    textarea{min-height:110px;resize:vertical}
+    button{
+      cursor:pointer;
+      background:linear-gradient(90deg,var(--accent) 0%, #8b5cff 100%);
+      border:none;
+      font-weight:700;
+    }
+    button.secondary{
+      background:#0d1430;
+      border:1px solid var(--border);
+      font-weight:600;
+    }
+    button.success{
+      background:linear-gradient(90deg,var(--accent2) 0%, #19a6ff 100%);
+      color:#08111f;
+    }
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .chatbox{
+      height:420px;
+      overflow:auto;
+      padding:12px;
+      background:#090f23;
+      border:1px solid var(--border);
+      border-radius:14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .msg{
+      padding:12px;
+      border-radius:14px;
+      max-width:92%;
+      line-height:1.45;
+      white-space:pre-wrap;
+    }
+    .user{background:#1c2b63; align-self:flex-end}
+    .ai{background:#13203f; border:1px solid rgba(255,255,255,.08)}
+    .botname{font-size:12px; color:var(--muted); margin-bottom:5px}
+    .controls{display:grid;gap:10px;margin-top:12px}
+    .tools{display:grid;gap:10px}
+    .small{font-size:12px;color:var(--muted)}
+    .tag{
+      display:inline-block;
+      padding:4px 10px;
+      border-radius:999px;
+      background:rgba(108,124,255,.15);
+      color:#cfd6ff;
+      font-size:12px;
+      border:1px solid rgba(108,124,255,.25);
+    }
+    .preview{
+      width:100%;
+      aspect-ratio:16/10;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.18);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      background:#080d1c;
+      color:var(--muted);
+      text-align:center;
+      padding:12px;
+    }
+    img{max-width:100%;display:block}
+    @media (max-width: 980px){
+      main{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Hub</h1>
+    <p>Chat múltiple + editor de imágenes + base lista para conectar Gemini API o un backend propio.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="section-title">
+        <h2>Chat con debate de varias IA</h2>
+        <span class="tag">Demo local</span>
+      </div>
+
+      <div id="chat" class="chatbox"></div>
+
+      <div class="controls">
+        <textarea id="prompt" placeholder="Escribe tu pregunta..."></textarea>
+        <div class="grid-3">
+          <button class="secondary" onclick="setPersona('analista')">Analista</button>
+          <button class="secondary" onclick="setPersona('creativo')">Creativo</button>
+          <button class="secondary" onclick="setPersona('crítico')">Crítico</button>
+        </div>
+        <button onclick="runDebate()">Enviar y debatir</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <h2>Editor de imágenes</h2>
+        <span class="tag">Interfaz lista</span>
+      </div>
+
+      <div class="tools">
+        <input id="imageUrl" placeholder="Pega una URL de imagen o deja vacío para cargar archivo" />
+        <input id="fileInput" type="file" accept="image/*" />
+        <div class="grid-2">
+          <select id="mode">
+            <option value="enhance">Mejorar imagen</option>
+            <option value="restore">Restaurar</option>
+            <option value="recolor">Cambiar colores</option>
+            <option value="style">Aplicar estilo</option>
+          </select>
+          <input id="editPrompt" placeholder="Instrucción de edición" />
+        </div>
+        <button class="success" onclick="fakeEdit()">Procesar imagen</button>
+        <div class="preview" id="preview">Aquí aparecerá la imagen cargada.</div>
+        <p class="small">
+          Para edición real, este panel debe enviar la imagen a un backend con una API oficial. El frontend solo prepara la interfaz.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const promptEl = document.getElementById('prompt');
+    const preview = document.getElementById('preview');
+    const imageUrl = document.getElementById('imageUrl');
+    const fileInput = document.getElementById('fileInput');
+    const editPrompt = document.getElementById('editPrompt');
+    let persona = 'analista';
+
+    const personas = {
+      analista: "Responde de forma lógica, breve y precisa.",
+      creativo: "Responde con ideas originales y soluciones prácticas.",
+      crítico: "Señala riesgos, errores y mejoras necesarias."
+    };
+
+    function addMsg(type, name, text){
+      const div = document.createElement('div');
+      div.className = `msg ${type}`;
+      div.innerHTML = `<div class="botname">${name}</div>${text}`;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function setPersona(p){
+      persona = p;
+      addMsg('ai', 'Sistema', `Modo activo: ${p} — ${personas[p]}`);
+    }
+
+    function mockAI(name, role, question){
+      const base = {
+        analista: `Veo tu idea como un proyecto web modular. Necesita frontend, backend y APIs separadas.`,
+        creativo: `Tu sitio puede sentirse como un centro de IA con múltiples voces, respuestas y edición visual.`,
+        crítico: `No es posible prometer clones exactos de servicios propietarios sin APIs oficiales ni límites reales.`
+      };
+      return `${base[role]} Pregunta: "${question}"`;
+    }
+
+    function runDebate(){
+      const q = promptEl.value.trim();
+      if(!q) return;
+      addMsg('user', 'Tú', q);
+
+      const voices = [
+        ['IA 1', 'analista'],
+        ['IA 2', 'creativo'],
+        ['IA 3', 'crítico']
+      ];
+
+      voices.forEach((v, i) => {
+        setTimeout(() => addMsg('ai', v[0], mockAI(v[0], v[1], q)), 400 + i*350);
+      });
+
+      setTimeout(() => {
+        addMsg('ai', 'Síntesis final',
+          'La mejor respuesta combina estructura, creatividad y revisión de riesgos. Para hacerlo real, conecta un backend con una API de lenguaje e imagen.'
+        );
+      }, 1600);
+
+      promptEl.value = '';
+    }
+
+    function fakeEdit(){
+      const url = imageUrl.value.trim();
+      const file = fileInput.files[0];
+      const mode = document.getElementById('mode').value;
+      const p = editPrompt.value.trim() || 'Sin instrucción adicional';
+
+      if(file){
+        const reader = new FileReader();
+        reader.onload = e => {
+          preview.innerHTML = `<img src="${e.target.result}" alt="preview">`;
+        };
+        reader.readAsDataURL(file);
+      } else if(url){
+        preview.innerHTML = `<img src="${url}" alt="preview">`;
+      } else {
+        preview.innerHTML = `No hay imagen cargada.`;
+      }
+
+      addMsg('ai', 'Editor', `Modo: ${mode}. Instrucción: ${p}. Para edición real, conecta aquí una API de imágenes.`);
+    }
+
+    addMsg('ai', 'Sistema', 'Listo. Escribe una pregunta para activar el debate entre IAs.');
+  </script>
+</body>
+</html>
